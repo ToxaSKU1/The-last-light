@@ -1,0 +1,180 @@
+.sprite-filters {
+  position: absolute;
+  pointer-events: none;
+}
+
+#novelWindow {
+  --character-light: brightness(1);
+  --character-matte: opacity(1);
+}
+
+/* Привязка света к текущему фону работает также после загрузки сохранения. */
+#novelWindow:has(> #bgLayer:is([src*="/bg_radio."], [src*="/bg_radio--"],
+  [src*="/bg_common"], [src*="/bg_corridor"],
+  [src*="/bg_tunnel"])) {
+  --character-light: url(#light-warm-left) brightness(1.04);
+}
+
+#novelWindow:has(> #bgLayer:is([src*="/bg_archive"], [src*="/bg_terminal"],
+  [src*="/bg_storage"])) {
+  --character-light: url(#light-warm-right) brightness(1.04);
+}
+
+/* Свет лампы уже отрисован на складских позах Норы. */
+#novelWindow:has(> #bgLayer[src*="/bg_storage"]) #charLayer[src*="/nora-storage"] {
+  --character-light: brightness(1);
+}
+
+#novelWindow:has(> #bgLayer:is([src*="/bg_pump_clean"], [src*="/bg_network"],
+  [src*="/bg_central_station"], [src*="/keeper-"])) {
+  --character-light: url(#light-cool-machinery) brightness(1.05) saturate(.91);
+}
+
+#novelWindow:has(> #bgLayer:is([src*="/bg_north"], [src*="/bg_radio_tower"],
+  [src*="/bg_square"], [src*="/bg_dawn"])) {
+  --character-light: url(#light-cool-daylight) brightness(1.06) saturate(.91);
+}
+
+#novelWindow:has(> #bgLayer[src*="/bg_garden"]) {
+  --character-light: url(#light-greenhouse) brightness(1.08);
+}
+
+#charLayer[src*="/mira-"],
+#charLayer:is([src*="/tim."], [src*="/tim--"], [src*="/lada."], [src*="/lada--"],
+  [src*="/arsen."], [src*="/arsen--"]) {
+  --character-matte: url(#sprite-matte);
+}
+
+#charLayer {
+  filter: var(--character-matte) var(--character-light);
+}
+
+/* Обрезанные по пояс кадры продолжаются за нижним краем сцены. */
+#charFrame:has(> #charLayer:not([src*="/mira-full"])) {
+  max-width: 94%;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  top: auto !important;
+  bottom: -1px !important;
+}
+
+#charLayer:not([src*="/mira-full"]) {
+  width: 100% !important;
+  left: 0 !important;
+  object-fit: contain;
+  object-position: center bottom;
+  top: auto !important;
+  bottom: -1px !important;
+  transform-origin: center bottom;
+}
+
+/* В старых PNG под поясным кадром есть прозрачный отступ около 1%. */
+#charLayer:is([src*="/tim."], [src*="/tim--"], [src*="/lada."], [src*="/lada--"],
+  [src*="/arsen."], [src*="/arsen--"]) {
+  bottom: -1.5% !important;
+}
+
+/* Полный рост остаётся отдельной постановкой в архиве. */
+#charLayer[src*="/mira-full"] {
+  translate: 17% 3.2%;
+  filter: var(--character-matte) var(--character-light) brightness(.93) saturate(.94);
+}
+
+/* Координаты теней относительно той же рамки, что и подошвы. */
+#charFrame:has(> #charLayer[src*="/mira-full"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 4.7% 0.75% at 54% 90.5%, rgba(25, 16, 10, .72), transparent),
+    radial-gradient(ellipse 6.4% 0.85% at 80% 91%, rgba(25, 16, 10, .75), transparent),
+    radial-gradient(ellipse 20% 2.8% at 66% 91.4%, rgba(32, 21, 12, .39), transparent);
+}
+
+#dialog,
+#choices .choicePanel {
+  background: linear-gradient(160deg, rgba(20, 23, 24, .88), rgba(11, 13, 14, .95));
+  border-color: rgba(232, 218, 196, .25);
+}
+
+#dialog .name {
+  background: rgba(242, 229, 208, .09);
+  border-color: rgba(232, 218, 196, .21);
+}
+
+
+@media (max-width: 340px) {
+  #charLayer[src*="/mira-full"] {
+    translate: 14% 3.2%;
+  }
+
+  #charFrame:has(> #charLayer[src*="/mira-full"])::before {
+    translate: -3% 0;
+  }
+}
+
+/* Первый совет бункера: более крупный поясной план Миры. */
+#novelWindow:has(> #bgLayer[src*="bg_local_council"]) #charLayer[src*="mira-profile"] {
+  /* Ширину ограничивает рамка портрета. */
+  --character-light: url(#light-warm-right) brightness(1.04);
+}
+
+/* Равняем видимую высоту обеих поз по макушке и поясу.
+   В PNG с планшетом силуэт занимает 1002 из 1186 пикселей ширины;
+   за пределы сцены могут выйти только прозрачные поля. */
+#charFrame:has(> #charLayer[src*="/mira-profile"]) {
+  width: 115.4% !important;
+  max-width: none;
+  height: 79.7% !important;
+}
+
+#charLayer[src*="/mira-profile"] {
+  height: 100% !important;
+}
+
+/* Видимая высота поясных поз: прозрачные поля PNG не входят в рост. */
+#novelWindow { container-type: size; }
+
+#charFrame:has(> #charLayer:is([src*="/tim"], [src*="/nora"], [src*="/lada"], [src*="/arsen"])) {
+  width: min(calc(76.76cqh * var(--pose-width)), calc(124.37cqw * var(--pose-width))) !important;
+  max-width: none;
+  height: auto !important;
+  aspect-ratio: 2 / 3;
+}
+#charLayer:is([src*="/tim"], [src*="/nora"], [src*="/lada"], [src*="/arsen"]) {
+  height: 100% !important;
+}
+
+#charFrame:has(> #charLayer[src*="/nora."]),
+#charFrame:has(> #charLayer[src*="/nora--"]) { --pose-width: 0.670596; }
+#charFrame:has(> #charLayer[src*="/nora-inspect."]),
+#charFrame:has(> #charLayer[src*="/nora-inspect--"]) { --pose-width: 0.671475; }
+#charFrame:has(> #charLayer[src*="/nora-brief."]),
+#charFrame:has(> #charLayer[src*="/nora-brief--"]) { --pose-width: 0.673241; }
+#charFrame:has(> #charLayer[src*="/nora-relief."]),
+#charFrame:has(> #charLayer[src*="/nora-relief--"]) { --pose-width: 0.672799; }
+#charFrame:has(> #charLayer[src*="/nora-storage-neutral."]),
+#charFrame:has(> #charLayer[src*="/nora-storage-neutral--"]) { --pose-width: 0.670596; }
+#charFrame:has(> #charLayer[src*="/nora-storage-brief."]),
+#charFrame:has(> #charLayer[src*="/nora-storage-brief--"]) { --pose-width: 0.672799; }
+#charFrame:has(> #charLayer[src*="/nora-storage-inspect."]),
+#charFrame:has(> #charLayer[src*="/nora-storage-inspect--"]) { --pose-width: 0.671475; }
+#charFrame:has(> #charLayer[src*="/tim."]),
+#charFrame:has(> #charLayer[src*="/tim--"]) { --pose-width: 0.788299; }
+#charFrame:has(> #charLayer[src*="/tim-listen."]),
+#charFrame:has(> #charLayer[src*="/tim-listen--"]) { --pose-width: 0.691425; }
+#charFrame:has(> #charLayer[src*="/tim-tune."]),
+#charFrame:has(> #charLayer[src*="/tim-tune--"]) { --pose-width: 0.674128; }
+#charFrame:has(> #charLayer[src*="/tim-signal."]),
+#charFrame:has(> #charLayer[src*="/tim-signal--"]) { --pose-width: 0.696599; }
+#charFrame:has(> #charLayer[src*="/lada."]),
+#charFrame:has(> #charLayer[src*="/lada--"]) { --pose-width: 0.788906; }
+#charFrame:has(> #charLayer[src*="/lada-offer."]),
+#charFrame:has(> #charLayer[src*="/lada-offer--"]) { --pose-width: 0.688172; }
+#charFrame:has(> #charLayer[src*="/lada-study."]),
+#charFrame:has(> #charLayer[src*="/lada-study--"]) { --pose-width: 0.713589; }
+#charFrame:has(> #charLayer[src*="/lada-agree."]),
+#charFrame:has(> #charLayer[src*="/lada-agree--"]) { --pose-width: 0.702814; }
+#charFrame:has(> #charLayer[src*="/arsen-key."]),
+#charFrame:has(> #charLayer[src*="/arsen-key--"]) { --pose-width: 0.690492; }
+#charFrame { --pose-width: .68; }
