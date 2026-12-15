@@ -4,7 +4,8 @@
 }
 
 #novelWindow {
-  --character-light: brightness(1);
+  --character-light: brightness(1.19);
+  --scene-focus: saturate(.76) brightness(1.02) contrast(.86) blur(clamp(1.3px, .48cqw, 5px));
   --character-matte: opacity(1);
 }
 
@@ -12,31 +13,34 @@
 #novelWindow:has(> #bgLayer:is([src*="/bg_radio."], [src*="/bg_radio--"],
   [src*="/bg_common"], [src*="/bg_corridor"],
   [src*="/bg_tunnel"])) {
-  --character-light: url(#light-warm-left) brightness(1.04);
+  --character-light: url(#light-warm-left) brightness(1.25);
 }
 
 #novelWindow:has(> #bgLayer:is([src*="/bg_archive"], [src*="/bg_terminal"],
   [src*="/bg_storage"])) {
-  --character-light: url(#light-warm-right) brightness(1.04);
+  --character-light: url(#light-warm-right) brightness(1.26);
+  --scene-focus: saturate(.69) brightness(1.03) contrast(.83) blur(clamp(1.5px, .53cqw, 5.5px));
 }
 
 /* Свет лампы уже отрисован на складских позах Норы. */
 #novelWindow:has(> #bgLayer[src*="/bg_storage"]) #charLayer[src*="/nora-storage"] {
-  --character-light: brightness(1);
+  --character-light: brightness(1.16);
 }
 
 #novelWindow:has(> #bgLayer:is([src*="/bg_pump_clean"], [src*="/bg_network"],
   [src*="/bg_central_station"], [src*="/keeper-"])) {
-  --character-light: url(#light-cool-machinery) brightness(1.05) saturate(.91);
+  --character-light: url(#light-cool-machinery) brightness(1.28);
+  --scene-focus: saturate(.66) brightness(.91) contrast(.83) blur(clamp(1.5px, .54cqw, 5.5px));
 }
 
 #novelWindow:has(> #bgLayer:is([src*="/bg_north"], [src*="/bg_radio_tower"],
   [src*="/bg_square"], [src*="/bg_dawn"])) {
-  --character-light: url(#light-cool-daylight) brightness(1.06) saturate(.91);
+  --character-light: url(#light-cool-daylight) brightness(1.24);
+  --scene-focus: saturate(.82) brightness(.95) contrast(.9) blur(clamp(1px, .4cqw, 4px));
 }
 
 #novelWindow:has(> #bgLayer[src*="/bg_garden"]) {
-  --character-light: url(#light-greenhouse) brightness(1.08);
+  --character-light: url(#light-greenhouse) brightness(1.23);
 }
 
 #charLayer[src*="/mira-"],
@@ -46,7 +50,17 @@
 }
 
 #charLayer {
-  filter: var(--character-matte) var(--character-light);
+  filter: var(--character-matte) url(#opening-detail) var(--character-light)
+    contrast(1.06) saturate(var(--portrait-color, 1.08)) drop-shadow(0 3px 4px rgba(18,15,12,.25));
+}
+
+#charLayer[src*="/lada"] {
+  --portrait-color: .95;
+}
+
+#novelWindow:has(> #bgLayer[src*="/bg_corridor"]) #charLayer[src*="/tim"] {
+  --portrait-color: .96;
+  --character-light: url(#light-warm-left) brightness(1.19);
 }
 
 /* Обрезанные по пояс кадры продолжаются за нижним краем сцены. */
@@ -77,7 +91,10 @@
 /* Полный рост остаётся отдельной постановкой в архиве. */
 #charLayer[src*="/mira-full"] {
   translate: 17% 3.2%;
-  filter: var(--character-matte) var(--character-light) brightness(.93) saturate(.94);
+}
+
+#novelWindow:has(> #charFrame > #charLayer[src*="/mira-full"]) {
+  --scene-focus: saturate(.72) brightness(1.02) contrast(.87) blur(clamp(.8px, .24cqw, 2.4px));
 }
 
 /* Координаты теней относительно той же рамки, что и подошвы. */
@@ -86,9 +103,9 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 4.7% 0.75% at 54% 90.5%, rgba(25, 16, 10, .72), transparent),
-    radial-gradient(ellipse 6.4% 0.85% at 80% 91%, rgba(25, 16, 10, .75), transparent),
-    radial-gradient(ellipse 20% 2.8% at 66% 91.4%, rgba(32, 21, 12, .39), transparent);
+    radial-gradient(ellipse 7% 1.15% at 54% 90.2%, rgba(18, 12, 8, .91) 32%, transparent),
+    radial-gradient(ellipse 8% 1.3% at 80% 90.6%, rgba(18, 12, 8, .91) 32%, transparent),
+    radial-gradient(ellipse 25% 3.6% at 65% 90.7%, rgba(32, 21, 12, .57), transparent);
 }
 
 #dialog,
@@ -113,17 +130,11 @@
   }
 }
 
-/* Первый совет бункера: более крупный поясной план Миры. */
-#novelWindow:has(> #bgLayer[src*="bg_local_council"]) #charLayer[src*="mira-profile"] {
-  /* Ширину ограничивает рамка портрета. */
-  --character-light: url(#light-warm-right) brightness(1.04);
-}
-
 /* Равняем видимую высоту обеих поз по макушке и поясу.
    В PNG с планшетом силуэт занимает 1002 из 1186 пикселей ширины;
    за пределы сцены могут выйти только прозрачные поля. */
 #charFrame:has(> #charLayer[src*="/mira-profile"]) {
-  width: 115.4% !important;
+  width: 111% !important;
   max-width: none;
   height: 79.7% !important;
 }
@@ -178,3 +189,107 @@
 #charFrame:has(> #charLayer[src*="/arsen-key."]),
 #charFrame:has(> #charLayer[src*="/arsen-key--"]) { --pose-width: 0.690492; }
 #charFrame { --pose-width: .68; }
+
+#novelWindow:has(> #bgLayer:is([src*="/bg_local_council"], [src*="/bg_radio_opening_clear"])) {
+  --scene-focus: blur(clamp(1px, .333cqw, 3.6px));
+}
+
+#bgLayer[src*="/bg_eva_archive"] {
+  filter: brightness(1.12) contrast(1.08) saturate(1.06);
+}
+
+#bgLayer[src*="/bg_archive_ledger"] {
+  filter: brightness(1.05) saturate(.91);
+}
+
+/* Весь стол по ширине. На высоких экранах продолжаем фактуру переднего края. */
+#bgLayer:is([src*="/bg_tim_console"], [src*="/bg_archive_ledger"]) {
+  object-fit: contain;
+  object-position: center top !important;
+}
+@container (aspect-ratio < 5/8) {
+  #novelWindow:has(> #bgLayer:is([src*="/bg_tim_console"], [src*="/bg_archive_ledger"]))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(#29333c 62%, #10161d);
+  }
+  #novelWindow:has(> #bgLayer[src*="/bg_archive_ledger"])::before {
+    background: linear-gradient(#593b2a 62%, #211613);
+  }
+  #bgLayer[src*="/bg_tim_console"] {
+    mask-image: linear-gradient(black 125cqw, transparent 159cqw);
+  }
+}
+#bgLayer[src*="/bg_archive_ledger"] {
+  object-position: center 24% !important;
+  object-fit: cover;
+}
+@container (aspect-ratio < 9/16) {
+  #bgLayer[src*="/bg_archive_ledger"] {
+    object-fit: contain;
+    object-position: center top !important;
+    mask-image: linear-gradient(black 144cqw, transparent 177cqw);
+  }
+}
+
+#bgLayer[src*="/bg_eva_archive"] {
+  object-fit: contain;
+  object-position: center 42% !important;
+  background: linear-gradient(#1b1815, #43382c 45%, #161616);
+}
+
+/* В первом меню герои стоят у сплошной передней панели. */
+#bgLayer[src*="/bg_radio_team_soft"] {
+  content: url("assets/backgrounds/bg_radio_opening_soft.jpg");
+}
+#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #101518;
+}
+#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: min(81cqw, 52cqh);
+  pointer-events: none;
+  background:
+    url("assets/characters/nora.png") center bottom / auto 100% no-repeat,
+    url("assets/characters/mira-neutral.png") left -2.4cqw bottom / auto 97% no-repeat,
+    url("assets/characters/poses/tim/tim-listen.png") right -1.6cqw bottom / auto 98% no-repeat;
+  filter: brightness(1.16) contrast(1.05);
+}
+#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices .choicePanel {
+  border-radius: 0;
+  border-width: 1px 0 0;
+  padding-inline: 5%;
+}
+#charFrame:has(> #charLayer[src*="/arsen."]) { --pose-width: .788; }
+#charFrame:has(> #charLayer[src*="/arsen-map"]) { --pose-width: .692; }
+#charFrame:has(> #charLayer[src*="/arsen-assess"]) { --pose-width: .702; }
+#novelWindow:has(> #charFrame:not(.hidden) > #charLayer[src*="/arsen"]:not([src*="arsen-key"],.hidden))::after {
+  content: "◉   СЕВЕР   /   РАДИОСВЯЗЬ";
+  position: absolute;
+  z-index: 4;
+  top: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: pre;
+  color: #bce7ec;
+  background: #0c2029ed;
+  border: 1px solid #8cc8d580;
+  border-radius: 1cqw;
+  letter-spacing: .1em;
+  font: 600 2.2cqw system-ui;
+  padding: 1.2cqw 2.4cqw;
+  pointer-events: none;
+}
+
+/* Резкость помещения зависит от присутствия портрета в кадре. */
+#novelWindow:has(> #charFrame:not(.hidden) > #charLayer:not(.hidden)) > #bgLayer {
+  filter: var(--scene-focus);
+  scale: 1.012;
+}
