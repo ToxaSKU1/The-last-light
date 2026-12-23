@@ -358,3 +358,21 @@
   filter: var(--scene-focus);
   scale: 1.012;
 }
+
+/* Local highlights by room and pose */
+#novelWindow:has(> #bgLayer[src*="/keeper-audit"]) #charLayer:is([src*="/mira-profile."], [src*="/mira-profile--"]) { --portrait-light: url(#local-light-keeper-audit-mira-profile); }
+#novelWindow:has(> #bgLayer[src*="/bg_network"]) #charLayer:is([src*="/nora-brief."], [src*="/nora-brief--"]) { --portrait-light: url(#local-light-bg-network-nora-brief); }
+#novelWindow:has(> #bgLayer[src*="/bg_network"]) #charLayer:is([src*="/nora."], [src*="/nora--"]) { --portrait-light: url(#local-light-bg-network-nora); }
+#novelWindow:has(> #bgLayer[src*="/bg_network"]) #charLayer:is([src*="/mira-serious."], [src*="/mira-serious--"]) { --portrait-light: url(#local-light-bg-network-mira-serious); }
+#novelWindow:has(> #bgLayer[src*="/bg_network"]) #charLayer:is([src*="/nora-inspect."], [src*="/nora-inspect--"]) { --portrait-light: url(#local-light-bg-network-nora-inspect); }
+#novelWindow:has(> #bgLayer[src*="/bg_pump_clean"]) #charLayer:is([src*="/nora-inspect."], [src*="/nora-inspect--"]) { --portrait-light: url(#local-light-bg-pump-clean-nora-inspect); }
+#novelWindow:has(> #bgLayer[src*="/bg_pump_clean"]) #charLayer:is([src*="/nora-brief."], [src*="/nora-brief--"]) { --portrait-light: url(#local-light-bg-pump-clean-nora-brief); }
+#novelWindow:has(> #bgLayer[src*="/bg_pump_clean"]) #charLayer:is([src*="/nora-relief."], [src*="/nora-relief--"]) { --portrait-light: url(#local-light-bg-pump-clean-nora-relief); }
+#novelWindow:has(> #bgLayer[src*="/bg_pump_clean"]) #charLayer:is([src*="/nora."], [src*="/nora--"]) { --portrait-light: url(#local-light-bg-pump-clean-nora); }
+#novelWindow:has(> #bgLayer[src*="/bg_storage"]) #charLayer:is([src*="/nora-storage-inspect."], [src*="/nora-storage-inspect--"]) { --portrait-light: url(#local-light-bg-storage-nora-storage-inspect); }
+#novelWindow:has(> #bgLayer[src*="/bg_storage"]) #charLayer:is([src*="/lada-offer."], [src*="/lada-offer--"]) { --portrait-light: url(#local-light-bg-storage-lada-offer); }
+
+/* Keep the original pump room behind portraits. */
+#novelWindow:not(:has(> #charFrame:not(.hidden) > #charLayer:not(.hidden))) > #bgLayer[src*="/bg_pump_clean"] {
+  filter: var(--room-light, ) saturate(var(--room-color)) url(#opening-detail);
+}
