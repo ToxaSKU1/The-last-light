@@ -15,6 +15,21 @@
 
   <svg class="sprite-filters" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
+      <!-- Осветляем полутона интерьеров, сохраняя свет ламп и глубокие тени. -->
+      <filter id="archive-light" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0 .164 .320 .454 .58 .69 .795 .90 1"/>
+          <feFuncG type="table" tableValues="0 .157 .307 .44 .565 .68 .79 .895 1"/>
+          <feFuncB type="table" tableValues="0 .15 .294 .428 .555 .67 .785 .89 1"/>
+        </feComponentTransfer>
+      </filter>
+      <filter id="interior-light" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0 .205 .395 .540 .66 .76 .85 .93 1"/>
+          <feFuncG type="table" tableValues="0 .195 .370 .51 .635 .744 .84 .925 1"/>
+          <feFuncB type="table" tableValues="0 .185 .345 .49 .615 .73 .83 .92 1"/>
+        </feComponentTransfer>
+      </filter>
       <!-- Ослабляем загрязнённую полупрозрачную кромку. Плотная часть спрайта сохраняется. -->
       <filter id="sprite-matte" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feComponentTransfer>
@@ -53,6 +68,335 @@
         <feComposite in="SourceGraphic" in2="sceneLight" operator="arithmetic" k1="1"/>
       </filter>
       <filter id="opening-detail" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -.24 0 -.24 1.96 -.24 0 -.24 0" divisor="1" preserveAlpha="true"/></filter>
+      <!-- Освещение спрайтов. В насосной и зале управления используются только цвет и направленный свет. -->
+      <filter id="portrait-radio" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.957" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2228%25%22%20y1%3D%220%25%22%20x2%3D%2268%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff2de%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c5b9b2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.235" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="8" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="16" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2228%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffb860%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.235" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-team-mira" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.96" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2272%25%22%20y1%3D%220%25%22%20x2%3D%2230%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff2da%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c0b3ac%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.19" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="-7" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="-14" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2272%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffc78a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-team-nora" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="1" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2231%25%22%20y1%3D%220%25%22%20x2%3D%2265%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff2df%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c4b8af%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.25" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="8" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="16" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2231%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffbe79%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-team-tim" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.92" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2238%25%22%20y1%3D%220%25%22%20x2%3D%2273%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff1dd%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b5aca7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.17" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="6" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="12" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2238%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffbf7b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-control" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238fcbff%22%2F%3E%3Cstop%20offset%3D%220.42%22%20stop-color%3D%22%23e1efff%22%2F%3E%3Cstop%20offset%3D%220.64%22%20stop-color%3D%22%23edf3ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239abde6%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22v%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23519cdd%22%20stop-opacity%3D%22.34%22%2F%3E%3Cstop%20offset%3D%22.20%22%20stop-color%3D%22%23041126%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23041126%22%20stop-opacity%3D%22.17%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23v)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="key"/>
+        <feComposite in="SourceGraphic" in2="key" operator="arithmetic" k1="1.19" result="lit"/>
+        <feComponentTransfer in="lit">
+          <feFuncR type="table" tableValues="0 .098 .23 .379 .533 .658 .765 .859 .93"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .389 .513 .637 .754 .86 .945"/>
+          <feFuncB type="table" tableValues="0 .14 .27 .391 .502 .637 .767 .878 .98"/>
+        </feComponentTransfer>
+        <feConvolveMatrix order="3" kernelMatrix="0 -.155 0 -.155 1.62 -.155 0 -.155 0" divisor="1" preserveAlpha="true"/>
+      </filter>
+      <filter id="portrait-council" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.95" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2276%25%22%20y1%3D%220%25%22%20x2%3D%2226%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff1d7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c3b9b1%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.25" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="-8" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="-16" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2276%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffcd88%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-archive" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.975" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2242%25%22%20y1%3D%220%25%22%20x2%3D%2261%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23ffeeda%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c9b9ae%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.24" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="4" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="8" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2242%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffc17e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-archive-full" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.98" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2241%25%22%20y1%3D%220%25%22%20x2%3D%2260%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff1da%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cab6a6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.29" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="soft"/>
+        <feOffset in="soft" dx="3" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="12" result="broad"/>
+        <feOffset in="broad" dx="6" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2241%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffc582%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-terminal" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.96" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2219%25%22%20y1%3D%220%25%22%20x2%3D%2265%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff2d6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23bdc7be%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.22" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="8" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="16" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2219%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffd697%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-pump" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2399cdee%22%2F%3E%3Cstop%20offset%3D%220.42%22%20stop-color%3D%22%23edf6fc%22%2F%3E%3Cstop%20offset%3D%220.64%22%20stop-color%3D%22%23e4f2ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23acd9ff%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22v%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23519cdd%22%20stop-opacity%3D%22.34%22%2F%3E%3Cstop%20offset%3D%22.20%22%20stop-color%3D%22%23041126%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23041126%22%20stop-opacity%3D%22.17%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23v)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="key"/>
+        <feComposite in="SourceGraphic" in2="key" operator="arithmetic" k1="1.19" result="lit"/>
+        <feComponentTransfer in="lit">
+          <feFuncR type="table" tableValues="0 .098 .23 .379 .533 .658 .765 .859 .93"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .389 .513 .637 .754 .86 .945"/>
+          <feFuncB type="table" tableValues="0 .14 .27 .391 .502 .637 .767 .878 .98"/>
+        </feComponentTransfer>
+        <feConvolveMatrix order="3" kernelMatrix="0 -.155 0 -.155 1.62 -.155 0 -.155 0" divisor="1" preserveAlpha="true"/>
+      </filter>
+      <filter id="portrait-warehouse" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.94" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2272%25%22%20y1%3D%220%25%22%20x2%3D%2231%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff3dc%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c1b6ab%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.18" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="-11" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="-22" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2272%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffcf9c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-lounge" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.97" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2262%25%22%20y1%3D%220%25%22%20x2%3D%2227%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff0d6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c8c0b9%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.21" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="-5" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="-10" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2262%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffc57d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-airlock" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.91" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2221%25%22%20y1%3D%220%25%22%20x2%3D%2272%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff4df%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c0b3a5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.095" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="11" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="22" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2221%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffc27d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-passage" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.93" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2232%25%22%20y1%3D%220%25%22%20x2%3D%2271%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23fff1dd%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c3bbac%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.175" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="8" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="16" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2232%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffcb84%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-tower" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.97" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2267%25%22%20y1%3D%220%25%22%20x2%3D%2223%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23ffeae1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23acbdd5%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.23" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="-9" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="-18" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2267%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23fbb5a1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="portrait-sunrise" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feConvolveMatrix order="3" kernelMatrix="0 -.115 0 -.115 1.46 -.115 0 -.115 0" divisor="1" preserveAlpha="true"/>
+        <feColorMatrix type="saturate" values="0.96" result="natural"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%2278%25%22%20y1%3D%220%25%22%20x2%3D%2231%25%22%20y2%3D%22100%25%22%3E%3Cstop%20stop-color%3D%22%23ffeada%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c0b7bc%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="natural" in2="map" operator="arithmetic" k1="1.2" result="lit"/>
+        <feComponentTransfer in="lit" result="tone">
+          <feFuncR type="table" tableValues="0 .116 .25 .391 .526 .65 .75 .838 .92"/>
+          <feFuncG type="table" tableValues="0 .118 .255 .394 .529 .65 .76 .85 .94"/>
+          <feFuncB type="table" tableValues="0 .119 .254 .39 .522 .65 .76 .85 .94"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="soft"/>
+        <feOffset in="soft" dx="-10" dy="12" result="shift"/>
+        <feComposite in="SourceAlpha" in2="shift" operator="out" result="edge"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="28" result="broad"/>
+        <feOffset in="broad" dx="-20" dy="25" result="indirect"/>
+        <feComposite in="SourceAlpha" in2="indirect" operator="out" result="spread"/>
+        <feComposite in="edge" in2="spread" operator="arithmetic" k2=".64" k3=".36" result="falloff"/>
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22l%22%20cx%3D%2278%25%22%20cy%3D%220%25%22%20r%3D%2266%25%22%3E%3Cstop%20stop-color%3D%22%23ffc876%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23442311%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url(%23l)%22%2F%3E%3C%2Fsvg%3E" preserveAspectRatio="none" result="map"/>
+        <feComposite in="map" in2="falloff" operator="in" result="glow"/>
+        <feComposite in="tone" in2="glow" operator="arithmetic" k2="1" k3="0.305" result="done"/>
+        <feComposite in="done" in2="SourceAlpha" operator="in"/>
+      </filter>
     </defs>
   </svg>
 

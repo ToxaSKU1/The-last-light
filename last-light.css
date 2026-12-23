@@ -5,7 +5,8 @@
 
 #novelWindow {
   --character-light: brightness(1.19);
-  --scene-focus: saturate(.76) brightness(1.02) contrast(.86) blur(clamp(1.3px, .48cqw, 5px));
+  --room-color: 1.04;
+  --scene-focus: saturate(var(--room-color)) brightness(1.02) contrast(.86) blur(clamp(.585px, .216cqw, 2.25px));
   --character-matte: opacity(1);
 }
 
@@ -19,24 +20,25 @@
 #novelWindow:has(> #bgLayer:is([src*="/bg_archive"], [src*="/bg_terminal"],
   [src*="/bg_storage"])) {
   --character-light: url(#light-warm-right) brightness(1.26);
-  --scene-focus: saturate(.69) brightness(1.03) contrast(.83) blur(clamp(1.5px, .53cqw, 5.5px));
-}
-
-/* Свет лампы уже отрисован на складских позах Норы. */
-#novelWindow:has(> #bgLayer[src*="/bg_storage"]) #charLayer[src*="/nora-storage"] {
-  --character-light: brightness(1.16);
+  --scene-focus: saturate(var(--room-color)) brightness(1.03) contrast(.83) blur(clamp(.675px, .2385cqw, 2.475px));
 }
 
 #novelWindow:has(> #bgLayer:is([src*="/bg_pump_clean"], [src*="/bg_network"],
   [src*="/bg_central_station"], [src*="/keeper-"])) {
   --character-light: url(#light-cool-machinery) brightness(1.28);
-  --scene-focus: saturate(.66) brightness(.91) contrast(.83) blur(clamp(1.5px, .54cqw, 5.5px));
+  --room-color: 1.07;
+  --scene-focus: saturate(var(--room-color)) brightness(.91) contrast(.83) blur(clamp(.675px, .243cqw, 2.475px));
 }
 
 #novelWindow:has(> #bgLayer:is([src*="/bg_north"], [src*="/bg_radio_tower"],
   [src*="/bg_square"], [src*="/bg_dawn"])) {
   --character-light: url(#light-cool-daylight) brightness(1.24);
-  --scene-focus: saturate(.82) brightness(.95) contrast(.9) blur(clamp(1px, .4cqw, 4px));
+  --room-color: 1.10;
+  --scene-focus: saturate(var(--room-color)) brightness(.95) contrast(.9) blur(clamp(.45px, .18cqw, 1.8px));
+}
+
+#novelWindow:has(> #bgLayer:is([src*="/bg_abandoned_city"], [src*="/bg_night"])) {
+  --room-color: 1.10;
 }
 
 #novelWindow:has(> #bgLayer[src*="/bg_garden"]) {
@@ -49,18 +51,32 @@
   --character-matte: url(#sprite-matte);
 }
 
+/* Свет персонажей не затрагивает фон. Для других сцен действует базовая настройка. */
+#novelWindow {
+  --portrait-light: url(#opening-detail) var(--character-light) contrast(1.06) saturate(1.08);
+  --portrait-shadow: drop-shadow(0 3px 5px #17131c40);
+}
+#novelWindow:has(> #bgLayer[src*="/bg_radio_opening_clear"]) { --portrait-light: url(#portrait-radio); }
+#novelWindow:has(> #bgLayer[src*="/bg_network"]) { --portrait-light: url(#portrait-control); }
+#novelWindow:has(> #bgLayer[src*="/keeper-audit"]) { --portrait-light: url(#portrait-control); }
+#novelWindow:has(> #bgLayer[src*="/bg_local_council"]) { --portrait-light: url(#portrait-council); }
+#novelWindow:has(> #bgLayer:is([src*="/bg_archive."], [src*="/bg_archive--"])) { --portrait-light: url(#portrait-archive); }
+#novelWindow:has(> #bgLayer[src*="/bg_terminal"]) { --portrait-light: url(#portrait-terminal); }
+#novelWindow:has(> #bgLayer[src*="/bg_pump_clean"]) { --portrait-light: url(#portrait-pump); }
+#novelWindow:has(> #bgLayer[src*="/bg_storage"]) { --portrait-light: url(#portrait-warehouse); }
+#novelWindow:has(> #bgLayer[src*="/bg_common"]) { --portrait-light: url(#portrait-lounge); }
+#novelWindow:has(> #bgLayer[src*="/bg_airlock"]) { --portrait-light: url(#portrait-airlock); }
+#novelWindow:has(> #bgLayer[src*="/bg_corridor"]) { --portrait-light: url(#portrait-passage); }
+#novelWindow:has(> #bgLayer[src*="/bg_radio_tower"]) { --portrait-light: url(#portrait-tower); }
+#novelWindow:has(> #bgLayer[src*="/bg_dawn"]) { --portrait-light: url(#portrait-sunrise); }
+#novelWindow:has(> #bgLayer:is([src*="/bg_pump_clean"], [src*="/bg_network"], [src*="/keeper-audit"])) {
+  --portrait-shadow: opacity(1);
+}
+#charLayer[src*="/mira-full"] {
+  --portrait-light: url(#portrait-archive-full);
+}
 #charLayer {
-  filter: var(--character-matte) url(#opening-detail) var(--character-light)
-    contrast(1.06) saturate(var(--portrait-color, 1.08)) drop-shadow(0 3px 4px rgba(18,15,12,.25));
-}
-
-#charLayer[src*="/lada"] {
-  --portrait-color: .95;
-}
-
-#novelWindow:has(> #bgLayer[src*="/bg_corridor"]) #charLayer[src*="/tim"] {
-  --portrait-color: .96;
-  --character-light: url(#light-warm-left) brightness(1.19);
+  filter: var(--character-matte) var(--portrait-light) var(--portrait-shadow);
 }
 
 /* Обрезанные по пояс кадры продолжаются за нижним краем сцены. */
@@ -93,8 +109,25 @@
   translate: 17% 3.2%;
 }
 
+/* Без портрета сохраняем цвет локации и полную резкость. */
+#bgLayer {
+  filter: var(--room-light, ) saturate(var(--room-color));
+}
+
+#novelWindow:has(> #bgLayer:is([src*="/bg_archive."], [src*="/bg_terminal."])) {
+  --room-light: url(#archive-light);
+  --room-color: 1.12;
+  --scene-focus: var(--room-light) saturate(var(--room-color)) contrast(.91) blur(clamp(.675px, .2385cqw, 2.475px));
+}
+
+#novelWindow:has(> #bgLayer:is([src*="/bg_airlock."], [src*="/bg_corridor."])) {
+  --room-light: url(#interior-light);
+  --room-color: 1.14;
+  --scene-focus: var(--room-light) saturate(var(--room-color)) contrast(.94) blur(clamp(.585px, .216cqw, 2.25px));
+}
+
 #novelWindow:has(> #charFrame > #charLayer[src*="/mira-full"]) {
-  --scene-focus: saturate(.72) brightness(1.02) contrast(.87) blur(clamp(.8px, .24cqw, 2.4px));
+  --scene-focus: url(#archive-light) saturate(1.08) contrast(.92) blur(clamp(.36px, .108cqw, 1.08px));
 }
 
 /* Координаты теней относительно той же рамки, что и подошвы. */
@@ -190,16 +223,23 @@
 #charFrame:has(> #charLayer[src*="/arsen-key--"]) { --pose-width: 0.690492; }
 #charFrame { --pose-width: .68; }
 
-#novelWindow:has(> #bgLayer:is([src*="/bg_local_council"], [src*="/bg_radio_opening_clear"])) {
-  --scene-focus: blur(clamp(1px, .333cqw, 3.6px));
+#novelWindow:has(> #bgLayer[src*="/bg_local_council"]) {
+  --room-color: 1.21;
+  --scene-focus: saturate(var(--room-color)) blur(clamp(.45px, .15cqw, 1.6px));
 }
 
+#novelWindow:has(> #bgLayer:is([src*="/bg_radio_opening_clear"], [src*="/bg_radio_team_soft"])) {
+  --room-color: 1.32;
+  --scene-focus: saturate(var(--room-color)) blur(clamp(.45px, .15cqw, 1.6px));
+}
+
+/* В цельных иллюстрациях цвет усиливаем мягче, чтобы сохранить оттенки кожи. */
 #bgLayer[src*="/bg_eva_archive"] {
-  filter: brightness(1.12) contrast(1.08) saturate(1.06);
+  filter: brightness(1.12) contrast(1.08) saturate(1.13);
 }
 
 #bgLayer[src*="/bg_archive_ledger"] {
-  filter: brightness(1.05) saturate(.91);
+  filter: brightness(1.05) saturate(.99);
 }
 
 /* Весь стол по ширине. На высоких экранах продолжаем фактуру переднего края. */
@@ -242,27 +282,52 @@
 
 /* В первом меню герои стоят у сплошной передней панели. */
 #bgLayer[src*="/bg_radio_team_soft"] {
-  content: url("assets/backgrounds/bg_radio_opening_soft.jpg");
+  content: url("assets/backgrounds/bg_radio_opening_clear.jpg");
+  filter: var(--scene-focus);
+  scale: 1.012;
 }
 #novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices {
   left: 0;
   right: 0;
   bottom: 0;
   background: #101518;
+  --team-height: min(81cqw, 52cqh);
 }
-#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices::before {
+#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices::before,
+#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices::after,
+#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices .choicePanel::before {
   content: "";
   position: absolute;
-  inset: auto 0 100%;
-  height: min(81cqw, 52cqh);
+  bottom: 100%;
   pointer-events: none;
-  background:
-    url("assets/characters/nora.png") center bottom / auto 100% no-repeat,
-    url("assets/characters/mira-neutral.png") left -2.4cqw bottom / auto 97% no-repeat,
-    url("assets/characters/poses/tim/tim-listen.png") right -1.6cqw bottom / auto 98% no-repeat;
-  filter: brightness(1.16) contrast(1.05);
+  background: center bottom / contain no-repeat;
+}
+#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices::before {
+  left: -2.4cqw;
+  height: calc(var(--team-height) * .97);
+  aspect-ratio: 3 / 4;
+  background-image: url("assets/characters/mira-neutral.png");
+  filter: url(#portrait-team-mira);
+}
+#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices::after {
+  right: -1.6cqw;
+  height: calc(var(--team-height) * .98);
+  aspect-ratio: 2 / 3;
+  background-image: url("assets/characters/poses/tim/tim-listen.png");
+  filter: url(#portrait-team-tim);
+}
+#novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices .choicePanel::before {
+  bottom: calc(100% + var(--choice-panel-border-width));
+  height: var(--team-height);
+  aspect-ratio: 2 / 3;
+  left: 50%;
+  transform: translateX(-50%);
+  background-image: url("assets/characters/nora.png");
+  filter: url(#portrait-team-nora) drop-shadow(0 3px 7px #130c0666);
 }
 #novelWindow:has(> #bgLayer[src*="/bg_radio_team_soft"]) #choices .choicePanel {
+  position: relative;
+  z-index: 1;
   border-radius: 0;
   border-width: 1px 0 0;
   padding-inline: 5%;
